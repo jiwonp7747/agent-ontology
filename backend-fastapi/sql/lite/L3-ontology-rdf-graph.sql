@@ -1,0 +1,3 @@
+-- AGENT-268: 문서/REV/IRI_IDX/GRAPH 신규 설치 정의는 폐기했다.
+-- 기존 적용 DB 객체와 데이터는 보존하며 이 파일은 DDL을 실행하지 않는다.
+-- 신규 설치는 L1, 기존 0.1.2 또는 이전 RDF 설치는 L4-ontology-rdf-triples.sql만 사용한다.

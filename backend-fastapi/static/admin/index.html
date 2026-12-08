@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>온톨로지 관리</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="preload" href="fonts/PretendardVariable.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="ontology.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">본문으로 건너뛰기</a>
+  <header class="topbar">
+    <div class="topbar__brand">
+      <span class="topbar__mark" aria-hidden="true"></span>
+      <span class="topbar__title">온톨로지 관리</span>
+      <span class="topbar__mock" id="mock-flag" hidden>MOCK</span>
+    </div>
+    <div class="topbar__status" id="server-status" aria-live="polite"></div>
+    <form class="topbar__token" id="token-form" hidden autocomplete="off">
+      <label class="visually-hidden" for="token-input">Bearer 토큰</label>
+      <input class="input input--sm mono" id="token-input" type="password" autocomplete="off" placeholder="Bearer 토큰 (메모리에만 보관)" spellcheck="false">
+      <button class="btn btn--secondary btn--sm" type="submit">적용</button>
+    </form>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar" aria-label="관리 메뉴와 객체 타입 목록">
+      <nav class="sidebar__nav area-nav" aria-label="관리 영역">
+        <button class="nav-item" type="button" id="home-link">객체 타입</button>
+        <button class="nav-item" type="button" id="rdf-link">출처·트리플</button>
+        <button class="nav-item" type="button" id="vocab-link">어휘</button>
+        <button class="nav-item" type="button" id="changes-link"><span>변경</span><span class="count nav-count" id="changes-count" hidden></span></button>
+        <button class="nav-item" type="button" id="cq-link">역량 질문(CQ)</button>
+      </nav>
+      <button class="sidebar__toggle" type="button" id="sidebar-toggle" aria-expanded="false" aria-controls="type-panel">타입 목록 펼치기</button>
+      <div class="sidebar__types" id="type-panel">
+        <div class="sidebar__head">
+          <h2 class="sidebar__heading">타입 목록</h2>
+          <span class="count" id="type-count"></span>
+          <span class="spacer"></span>
+          <span id="create-type-slot"></span>
+        </div>
+        <div class="sidebar__tools">
+          <div class="search">
+            <label class="visually-hidden" for="type-search">타입 이름 또는 API 이름 검색</label>
+            <input class="input" id="type-search" type="search" placeholder="이름·API 이름 검색" autocomplete="off">
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="include-hidden">
+            <span class="switch__track" aria-hidden="true"></span>
+            <span>숨김 포함</span>
+          </label>
+        </div>
+        <ul class="type-list" id="type-list" role="listbox" aria-label="객체 타입"></ul>
+      </div>
+    </aside>
+
+    <main class="main" id="main" tabindex="-1"></main>
+  </div>
+
+  <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+  <div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+  <noscript>이 관리 화면은 JavaScript가 필요합니다.</noscript>
+
+  <script src="api.js"></script>
+  <script src="mock.js"></script>
+  <script src="markdown.js"></script>
+  <script src="connection-import.js"></script>
+  <script src="ontology.js"></script>
+</body>
+</html>

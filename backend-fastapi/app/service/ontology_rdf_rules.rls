@@ -1,0 +1,57 @@
+% 온톨로지 서버 RDF 추론 규칙(Nemo). 사용자 입력은 이 파일에 섞이지 않는다(항은 불투명 식별자로 바꿔 in.nt로만 전달).
+% 규칙 대조표: docs/work/AGENT-286/rules.md. 모든 대상에 붙는 결론(owl:sameAs 자기 자신, owl:Thing·rdfs:Resource 소속)은 만들지 않는다.
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+
+@import a :- rdf{resource="in.nt"} .
+% Nemo 0.10.1은 같은 EDB(a)만 본문으로 하는 규칙 둘이 같은 머리(t)에 들어가면 두 번째를 버린다.
+% 그래서 EDB는 e로 한 번만 복사하고 이후 규칙은 e를 본문으로 쓴다(최소 재현은 docs/work/AGENT-286/rules.md).
+e(?s, ?p, ?o) :- a(?s, ?p, ?o) .
+t(?s, ?p, ?o) :- e(?s, ?p, ?o) .
+
+% 클래스·관계 계층 (RDFS rdfs5·rdfs7·rdfs9·rdfs11, OWL scm-sco·scm-spo·scm-eqc1/2·scm-eqp1/2·cax-sco·cax-eqc1/2·prp-spo1·prp-eqp1/2)
+t(?x, rdf:type, ?d) :- t(?c, rdfs:subClassOf, ?d), t(?x, rdf:type, ?c) .
+t(?c, rdfs:subClassOf, ?e) :- t(?c, rdfs:subClassOf, ?d), t(?d, rdfs:subClassOf, ?e), ?c != ?e .
+t(?p, rdfs:subPropertyOf, ?r) :- t(?p, rdfs:subPropertyOf, ?q), t(?q, rdfs:subPropertyOf, ?r), ?p != ?r .
+t(?x, ?q, ?y) :- t(?p, rdfs:subPropertyOf, ?q), t(?x, ?p, ?y) .
+t(?c, rdfs:subClassOf, ?d) :- t(?c, owl:equivalentClass, ?d), ?c != ?d .
+t(?d, rdfs:subClassOf, ?c) :- t(?c, owl:equivalentClass, ?d), ?c != ?d .
+t(?c, owl:equivalentClass, ?d) :- t(?c, rdfs:subClassOf, ?d), t(?d, rdfs:subClassOf, ?c), ?c != ?d .
+t(?p, rdfs:subPropertyOf, ?q) :- t(?p, owl:equivalentProperty, ?q), ?p != ?q .
+t(?q, rdfs:subPropertyOf, ?p) :- t(?p, owl:equivalentProperty, ?q), ?p != ?q .
+t(?p, owl:equivalentProperty, ?q) :- t(?p, rdfs:subPropertyOf, ?q), t(?q, rdfs:subPropertyOf, ?p), ?p != ?q .
+t(?d, owl:equivalentClass, ?c) :- t(?c, owl:equivalentClass, ?d), ?c != ?d .
+t(?q, owl:equivalentProperty, ?p) :- t(?p, owl:equivalentProperty, ?q), ?p != ?q .
+
+% domain / range (rdfs2·rdfs3, scm-dom1·scm-dom2·scm-rng1·scm-rng2)
+t(?x, rdf:type, ?c) :- t(?p, rdfs:domain, ?c), t(?x, ?p, ?y) .
+t(?y, rdf:type, ?c) :- t(?p, rdfs:range, ?c), t(?x, ?p, ?y) .
+t(?p, rdfs:domain, ?d) :- t(?p, rdfs:domain, ?c), t(?c, rdfs:subClassOf, ?d) .
+t(?p, rdfs:range, ?d) :- t(?p, rdfs:range, ?c), t(?c, rdfs:subClassOf, ?d) .
+t(?p, rdfs:domain, ?c) :- t(?q, rdfs:domain, ?c), t(?p, rdfs:subPropertyOf, ?q) .
+t(?p, rdfs:range, ?c) :- t(?q, rdfs:range, ?c), t(?p, rdfs:subPropertyOf, ?q) .
+
+% 관계 특성 (prp-inv1·prp-inv2·prp-symp·prp-trp, scm-inv 없음)
+t(?y, ?q, ?x) :- t(?p, owl:inverseOf, ?q), t(?x, ?p, ?y) .
+t(?y, ?p, ?x) :- t(?p, owl:inverseOf, ?q), t(?x, ?q, ?y) .
+t(?y, ?p, ?x) :- t(?p, rdf:type, owl:SymmetricProperty), t(?x, ?p, ?y) .
+t(?x, ?p, ?z) :- t(?p, rdf:type, owl:TransitiveProperty), t(?x, ?p, ?y), t(?y, ?p, ?z) .
+
+% 같다 (eq-sym·eq-trans·eq-rep-s·eq-rep-p·eq-rep-o). 자기 자신과의 sameAs(eq-ref)는 만들지 않는다.
+t(?y, owl:sameAs, ?x) :- t(?x, owl:sameAs, ?y), ?x != ?y .
+t(?x, owl:sameAs, ?z) :- t(?x, owl:sameAs, ?y), t(?y, owl:sameAs, ?z), ?x != ?z .
+t(?s2, ?p, ?o) :- t(?s, owl:sameAs, ?s2), t(?s, ?p, ?o) .
+t(?s, ?p2, ?o) :- t(?p, owl:sameAs, ?p2), t(?s, ?p, ?o) .
+t(?s, ?p, ?o2) :- t(?o, owl:sameAs, ?o2), t(?s, ?p, ?o) .
+
+% 모순 (방어용: 입력 검증이 허용하지 않는 어휘지만 작업자는 같은 거절을 낸다)
+err("cax-dw", ?x, ?c1, ?c2) :- t(?c1, owl:disjointWith, ?c2), t(?x, rdf:type, ?c1), t(?x, rdf:type, ?c2) .
+err("eq-diff1", ?x, ?y, ?y) :- t(?x, owl:sameAs, ?y), t(?x, owl:differentFrom, ?y) .
+err("cls-nothing2", ?x, ?x, ?x) :- t(?x, rdf:type, owl:Nothing) .
+err("prp-irp", ?p, ?x, ?x) :- t(?p, rdf:type, owl:IrreflexiveProperty), t(?x, ?p, ?x) .
+err("prp-asyp", ?p, ?x, ?y) :- t(?p, rdf:type, owl:AsymmetricProperty), t(?x, ?p, ?y), t(?y, ?p, ?x) .
+err("prp-pdw", ?x, ?p1, ?p2) :- t(?p1, owl:propertyDisjointWith, ?p2), t(?x, ?p1, ?y), t(?x, ?p2, ?y) .
+
+@export t :- csv{} .
+@export err :- csv{} .
