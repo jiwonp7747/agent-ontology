@@ -2,6 +2,10 @@
 
 A standalone ontology server for agents, with REST and MCP interfaces. It stores types, properties, relationships, and competency questions (CQs), and supports reviewing proposed RDF vocabulary and fact changes before applying them.
 
+## License
+
+This is a private release candidate. The server source does not have a public license yet. See the [licensing policy](LICENSING.md) for the planned Apache-2.0 release and third-party terms.
+
 ## Start locally
 
 You need Python 3.12, [uv](https://docs.astral.sh/uv/), and the `nmo` binary from [Nemo v0.10.1](https://github.com/knowsys/nemo/releases/tag/v0.10.1). Download the binary archive for your system and its matching checksum from the release page. Verify the checksum before extracting it.
