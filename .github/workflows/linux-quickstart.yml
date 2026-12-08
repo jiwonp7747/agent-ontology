@@ -1,0 +1,41 @@
+name: Linux quickstart verification
+on: push
+permissions:
+  contents: read
+jobs:
+  quickstart:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Verify locked quickstart, SQLite and official Nemo
+        shell: bash
+        run: |
+          set -euo pipefail
+          uname -sm
+          cat /etc/os-release
+          python3.12 --version
+          scratch="$(mktemp -d)"
+          trap 'rm -rf "$scratch"' EXIT
+          python3.12 -m venv "$scratch/tools"
+          "$scratch/tools/bin/pip" --disable-pip-version-check -q install uv==0.11.8
+          export PATH="$scratch/tools/bin:$PATH"
+          export UV_PYTHON_DOWNLOADS=never
+          a=nemo_v0.10.1_x86_64-unknown-linux-gnu.tar.gz
+          for f in "$a" "$a.sha256sum"; do
+            curl -fsSL --retry 2 --max-time 60 "https://github.com/knowsys/nemo/releases/download/v0.10.1/$f" -o "$scratch/$f"
+          done
+          (cd "$scratch"; sha256sum --check "$a.sha256sum"; tar -xzf "$a")
+          nmo="$(find "$scratch" -type f -name nmo -print -quit)"
+          NMO_BIN="$nmo" ./scripts/smoke-local.sh
+      - name: Record metadata declared by selected runtime dependencies
+        shell: bash
+        run: |
+          backend-fastapi/.venv/bin/python - <<'PY'
+          from importlib.metadata import metadata
+          for name in ("pysqream","oracledb","kiwipiepy","kiwipiepy-model","sqlite-vec","rdflib","fastapi","mcp"):
+              m = metadata(name)
+              print(name, m["Version"], m.get("License-Expression") or (m.get("License") or "").splitlines()[:1], m.get_all("License-File"))
+          PY
