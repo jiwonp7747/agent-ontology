@@ -1,12 +1,8 @@
-# Public release checklist
+# Release checklist
 
-This repository is a private staging snapshot. Do not make it public until the items below are resolved.
+- [x] Add the Apache-2.0 license for the server source and document the [third-party license terms](LICENSING.md). Keep the original bundled font notices.
+- [x] Review published files, reachable history, branch and tag inventory, and GitHub Actions logs for private material.
+- [x] Verify the quickstart on Ubuntu 24.04 x86_64 ([verification run](https://github.com/jiwonp7747/agent-ontology/actions/runs/47973228693)) and on Apple Silicon macOS. Both checks used the official Nemo v0.10.1, a clean checkout, a fresh SQLite store, and loopback-only HTTP.
+- [x] Confirm liveness, readiness, and the ontology types endpoint in both environments.
 
-- [x] Document the [licensing policy](LICENSING.md): no public license is currently granted; Apache-2.0 is planned subject to authorization.
-- [ ] Obtain and record permission from the relevant rights holders to publish and license the exact server source. Then add the root license and confirm copyright and third-party notices before release.
-- [ ] Review the exact files and commit history that will become public. Keep internal documentation, deployment details, credentials, customer data, and private dependencies out.
-- [x] Verify the loopback-only quickstart with a new SQLite store and the official Nemo binary.
-- [x] Verify the clean-checkout Linux quickstart on Ubuntu 24.04 x86_64 ([private verification run](https://github.com/jiwonp7747/agent-ontology/actions/runs/47973228693)): locked install, Nemo checksum, fresh SQLite, and three smoke endpoints passed.
-- [ ] Verify the quickstart from a clean clone on macOS. The first staging check ran on Apple Silicon macOS.
-- [ ] If including a container build, build it without access to private registries and verify the same smoke endpoints. No container build is included in this snapshot.
-- [ ] Before changing visibility, review repository settings and any new issues, run logs, branches, tags, or artifacts for information that should stay private.
+The checks cover the local SQLite quickstart. They do not cover production authentication, external database backends, or inference correctness. No container image is published here.

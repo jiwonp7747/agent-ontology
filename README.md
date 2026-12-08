@@ -4,7 +4,7 @@ A standalone ontology server for agents, with REST and MCP interfaces. It stores
 
 ## License
 
-This is a private release candidate. The server source does not have a public license yet. See the [licensing policy](LICENSING.md) for the planned Apache-2.0 release and third-party terms.
+The server source is licensed under the [Apache License, Version 2.0](LICENSE). See [Licensing](LICENSING.md) for bundled fonts and separately installed dependencies.
 
 ## Start locally
 
